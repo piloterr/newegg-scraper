@@ -15,8 +15,8 @@ Use it for price monitoring, assortment tracking, competitor analysis, product r
 
 | Endpoint | Path | Credits | What you get |
 |---|---|---|---|
-| [Newegg Product API](#newegg-product-api) | `/v2/newegg/product` | 2 | Read a Newegg product from an item number, catalog id, or URL. Returns price, specs, images, and seller. |
-| [Newegg Search API](#newegg-search-api) | `/v2/newegg/search` | 2 | Search Newegg by keyword or search URL. Returns item numbers, dollar prices, stock, and pagination. |
+| [Newegg Product API](#newegg-product-api) | `/v2/newegg/product` | 200 | Read a Newegg product from an item number, catalog id, or URL. Returns price, specs, images, and seller. |
+| [Newegg Search API](#newegg-search-api) | `/v2/newegg/search` | 200 | Search Newegg by keyword or search URL. Returns item numbers, dollar prices, stock, and pagination. |
 
 ## Table of contents
 
@@ -49,7 +49,7 @@ pip install requests        # Python
 
 Read a Newegg product from an item number, catalog id, or URL. Returns price, specs, images, and seller.
 
-`GET | POST https://api.piloterr.com/v2/newegg/product` · **2 credits per request** · [Full reference](https://app.piloterr.com/openapi)
+`GET | POST https://api.piloterr.com/v2/newegg/product` · **200 credits per request** · [Full reference](https://app.piloterr.com/openapi)
 
 ### Request parameters
 
@@ -156,7 +156,7 @@ Example response from the API reference, abridged — real values depend on the 
 
 Search Newegg by keyword or search URL. Returns item numbers, dollar prices, stock, and pagination.
 
-`GET | POST https://api.piloterr.com/v2/newegg/search` · **2 credits per request** · [Full reference](https://app.piloterr.com/openapi)
+`GET | POST https://api.piloterr.com/v2/newegg/search` · **200 credits per request** · [Full reference](https://app.piloterr.com/openapi)
 
 ### Request parameters
 
@@ -338,7 +338,7 @@ No. Piloterr handles rendering, proxy rotation and retries on its side. You only
 
 ### How much does a request cost?
 
-Credits per call: `/v2/newegg/product` **2**, `/v2/newegg/search` **2**. See the [Piloterr website](https://www.piloterr.com) for plans.
+Credits per call: `/v2/newegg/product` **200**, `/v2/newegg/search` **200**. See the [Piloterr website](https://www.piloterr.com) for plans.
 
 ### What data does the Newegg API return?
 
