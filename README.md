@@ -1,22 +1,22 @@
 <p align="center">
-  <a href="https://www.piloterr.com"><img src="images/banner.png" alt="Newegg Scraper API by Piloterr – scrape Newegg data as JSON" width="100%"></a>
+  <a href="https://www.piloterr.com?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=newegg-scraper"><img src="images/banner.png" alt="Newegg Scraper API by Piloterr – scrape Newegg data as JSON" width="100%"></a>
 </p>
 
 # Newegg Scraper API
 
-[![Discord](https://img.shields.io/badge/Discord-Join%20the%20community-5865F2?logo=discord&logoColor=white)](https://discord.gg/CFj3ph8aHU) [![Get API key](https://img.shields.io/badge/Piloterr-Get%20a%20free%20API%20key-111827)](https://app.piloterr.com) [![API docs](https://img.shields.io/badge/Docs-OpenAPI-0EA5E9)](https://app.piloterr.com/openapi) [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Discord](https://img.shields.io/badge/Discord-Join%20the%20community-5865F2?logo=discord&logoColor=white)](https://discord.gg/CFj3ph8aHU) [![Get API key](https://img.shields.io/badge/Piloterr-Get%20a%20free%20API%20key-111827)](https://app.piloterr.com/register?utm_source=github&utm_medium=referral&utm_campaign=newegg-scraper) [![API docs](https://img.shields.io/badge/Docs-OpenAPI-0EA5E9)](https://app.piloterr.com/openapi) [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 The **Piloterr Newegg Scraper API** lets you extract public data from Newegg as **clean, structured JSON** — no proxies, headless browsers or HTML parsing to maintain. Endpoints available in production:
 
-- **Newegg Product API** — Read a Newegg product from an item number, catalog id, or URL.
+- **Newegg Product API** — Read a Newegg product from an item number, catalog id or URL.
 - **Newegg Search API** — Search Newegg by keyword or search URL.
 
 Use it for price monitoring, assortment tracking, competitor analysis, product research or catalog enrichment.
 
 | Endpoint | Path | Credits | What you get |
 |---|---|---|---|
-| [Newegg Product API](#newegg-product-api) | `/v2/newegg/product` | 200 | Read a Newegg product from an item number, catalog id, or URL. Returns price, specs, images, and seller. |
-| [Newegg Search API](#newegg-search-api) | `/v2/newegg/search` | 200 | Search Newegg by keyword or search URL. Returns item numbers, dollar prices, stock, and pagination. |
+| [Newegg Product API](#newegg-product-api) | `/v2/newegg/product` | 200 | Read a Newegg product from an item number, catalog id or URL. Returns price, stock, specifications, images and seller. |
+| [Newegg Search API](#newegg-search-api) | `/v2/newegg/search` | 200 | Search Newegg by keyword or search URL. Returns item numbers, dollar prices, stock, ratings and pagination as JSON. |
 
 ## Table of contents
 
@@ -33,7 +33,7 @@ Use it for price monitoring, assortment tracking, competitor analysis, product r
 
 ## How it works
 
-1. **Create a free Piloterr account** and copy your API key from the [dashboard](https://app.piloterr.com).
+1. **Create a free Piloterr account** and copy your API key from the [dashboard](https://app.piloterr.com/register?utm_source=github&utm_medium=referral&utm_campaign=newegg-scraper).
 2. **Send a `GET` (or `POST`) request** to `https://api.piloterr.com/v2/...` with the header `x-api-key: YOUR_API_KEY`.
 3. **Receive structured JSON** — Piloterr handles rendering, proxies, retries and parsing.
 
@@ -47,7 +47,7 @@ pip install requests        # Python
 
 ## Newegg Product API
 
-Read a Newegg product from an item number, catalog id, or URL. Returns price, specs, images, and seller.
+Read a Newegg product from an item number, catalog id or URL. Returns price, stock, specifications, images and seller.
 
 `GET | POST https://api.piloterr.com/v2/newegg/product` · **200 credits per request** · [Full reference](https://app.piloterr.com/openapi)
 
@@ -55,8 +55,8 @@ Read a Newegg product from an item number, catalog id, or URL. Returns price, sp
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `query` | string | ✅ | Item number, catalog id, or product URL. |
-| `return_page_source` | boolean | — | When true, return the raw HTML. The string false stays false. |
+| `query` | string | ✅ | Newegg catalog id, item number or product URL on a www.newegg domain. |
+| `return_page_source` | boolean | — | When true, return the raw HTML in result instead of the parsed product. |
 
 ### Python example
 
@@ -92,6 +92,23 @@ type NeweggProduct = {
   product_id?: string;
   item_number?: string;
   price_display?: string;
+  model?: string;
+  description?: string;
+  bullet_points?: string[];
+  image_url?: string;
+  images?: string[];
+  original_price?: number;
+  original_price_display?: string;
+  savings?: number;
+  availability?: string;
+  rating?: number;
+  review_count?: number;
+  promotion_text?: string;
+  promo_code?: string;
+  breadcrumbs?: string[];
+  specifications?: Record<string, unknown>[];
+  seller_name?: string;
+  [key: string]: unknown;
 };
 
 const params = new URLSearchParams({
@@ -142,19 +159,35 @@ Example response from the API reference, abridged — real values depend on the 
 
 | Field | Type | Description |
 |---|---|---|
-| `url` | string |  |
-| `brand` | string |  |
-| `price` | number |  |
-| `title` | string |  |
-| `currency` | string |  |
-| `in_stock` | boolean |  |
-| `product_id` | string |  |
-| `item_number` | string |  |
-| `price_display` | string |  |
+| `url` | string | Product page URL. |
+| `brand` | string | Manufacturer. |
+| `price` | number | Current price. |
+| `title` | string | Product title. |
+| `currency` | string | Currency code, USD. |
+| `in_stock` | boolean | true when the item can be ordered. |
+| `product_id` | string | Catalog id of the product. |
+| `item_number` | string | Newegg item number. |
+| `price_display` | string | Current price formatted with a dollar sign. |
+| `model` | string | Model or manufacturer part number. |
+| `description` | string | Long description without HTML. |
+| `bullet_points` | string[] | Feature bullets. |
+| `image_url` | string | Main image URL. |
+| `images` | string[] | Image URLs of the product photos. |
+| `original_price` | number | List price before the instant rebate. |
+| `original_price_display` | string | List price formatted with a dollar sign. |
+| `savings` | number | Instant rebate, or list price minus current price. |
+| `availability` | string | in_stock or out_of_stock. |
+| `rating` | number | Average rating. |
+| `review_count` | number | Number of ratings. |
+| `promotion_text` | string | Promotion message. |
+| `promo_code` | string | Promotion code. |
+| `breadcrumbs` | string[] | Category path. |
+| `specifications` | object[] | Spec rows with group, key and value. |
+| `seller_name` | string | Seller name. |
 
 ## Newegg Search API
 
-Search Newegg by keyword or search URL. Returns item numbers, dollar prices, stock, and pagination.
+Search Newegg by keyword or search URL. Returns item numbers, dollar prices, stock, ratings and pagination as JSON.
 
 `GET | POST https://api.piloterr.com/v2/newegg/search` · **200 credits per request** · [Full reference](https://app.piloterr.com/openapi)
 
@@ -162,9 +195,9 @@ Search Newegg by keyword or search URL. Returns item numbers, dollar prices, sto
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `query` | string | ✅ | Keyword or a newegg.com search URL. |
-| `page` | number | — | Page number, starting at 1. Example: 2. |
-| `return_page_source` | boolean | — | When true, return the raw HTML. The string false stays false. |
+| `query` | string | ✅ | Keyword, or a newegg.com search URL (path /p/pl with a d= keyword). |
+| `page` | number | — | Page number, starting at 1. It replaces the page of a search URL. |
+| `return_page_source` | boolean | — | When true, return the HTML of the search page in `result` instead of the parsed JSON. |
 
 ### Python example
 
@@ -276,7 +309,7 @@ Example response from the API reference, abridged — real values depend on the 
 
 | Field | Type | Description |
 |---|---|---|
-| `results[]` | object[] |  |
+| `results[]` | object[] | Products of the page: product_id, item_number, title, url, image_url, price, price_display, original_price, currency, in_stock, availability, brand, model, rati |
 | `results[].url` | string |  |
 | `results[].brand` | string |  |
 | `results[].price` | number |  |
@@ -288,7 +321,7 @@ Example response from the API reference, abridged — real values depend on the 
 | `results[].item_number` | string |  |
 | `results[].review_count` | integer |  |
 | `results[].price_display` | string |  |
-| `pagination` | object |  |
+| `pagination` | object | page, per_page, total_results, total_pages, next (URL of the next page, or null) and keyword. |
 | `pagination.next` | string |  |
 | `pagination.page` | integer |  |
 | `pagination.keyword` | string |  |
@@ -323,7 +356,7 @@ Ready-to-run examples live in the [`examples/`](examples) folder. Each one reads
 - **No infrastructure** — no proxies, headless browsers or CAPTCHA solving to run yourself.
 - **Structured JSON** — stable, documented fields instead of brittle HTML selectors.
 - **Pay per request** — transparent credit cost per endpoint, failed requests are retried for you.
-- **One API key, hundreds of sources** — Newegg plus many other e-commerce, search and company data endpoints in the [Piloterr library](https://www.piloterr.com/library).
+- **One API key, hundreds of sources** — Newegg plus many other e-commerce, search and company data endpoints in the [Piloterr library](https://www.piloterr.com/library?utm_source=github&utm_medium=referral&utm_campaign=newegg-scraper).
 - **Any language** — plain HTTPS + JSON, with examples for Python, TypeScript, cURL, PHP, C#, Go, Java, Ruby and Node.js.
 - **Run it over a list** — [Piloterr Dataflow](https://github.com/piloterr/dataflow) calls this API for every row of a CSV or a list, once or on a schedule, and returns the results as a file, an alert or a webhook.
 
@@ -339,7 +372,7 @@ No. Piloterr handles rendering, proxy rotation and retries on its side. You only
 
 ### How much does a request cost?
 
-Credits per call: `/v2/newegg/product` **200**, `/v2/newegg/search` **200**. See the [Piloterr website](https://www.piloterr.com) for plans.
+Credits per call: `/v2/newegg/product` **200**, `/v2/newegg/search` **200**. See the [Piloterr website](https://www.piloterr.com?utm_source=github&utm_medium=referral&utm_campaign=newegg-scraper) for plans.
 
 ### What data does the Newegg API return?
 
@@ -386,20 +419,20 @@ Use Piloterr from your own language with a typed client:
 ## Support
 
 - 💬 Join the [Piloterr Discord](https://discord.gg/CFj3ph8aHU) to ask questions and share what you build.
-- 📚 Browse the [API reference (OpenAPI)](https://app.piloterr.com/openapi) and the [Piloterr library](https://www.piloterr.com/library).
-- 🔑 [Get your API key](https://app.piloterr.com).
+- 📚 Browse the [API reference (OpenAPI)](https://app.piloterr.com/openapi) and the [Piloterr library](https://www.piloterr.com/library?utm_source=github&utm_medium=referral&utm_campaign=newegg-scraper).
+- 🔑 [Get your API key](https://app.piloterr.com/register?utm_source=github&utm_medium=referral&utm_campaign=newegg-scraper).
 
 ---
 
 <p align="center">
-  <a href="https://www.piloterr.com">
+  <a href="https://www.piloterr.com?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=newegg-scraper">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="images/logo-dark.svg">
       <img src="images/logo.svg" alt="Piloterr" height="32">
     </picture>
   </a>
   <br>
-  <sub>Built by <a href="https://www.piloterr.com">Piloterr</a> — web scraping APIs for e-commerce, search, real estate and more, one API key.</sub>
+  <sub>Built by <a href="https://www.piloterr.com?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=newegg-scraper">Piloterr</a> — web scraping APIs for e-commerce, search, real estate and more, one API key.</sub>
 </p>
 
 <sub>Newegg is a trademark of its respective owner. This repository is not affiliated with or endorsed by Newegg. Examples are released under the MIT license.</sub>
